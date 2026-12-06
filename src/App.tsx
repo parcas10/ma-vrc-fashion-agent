@@ -393,7 +393,7 @@ export default function App() {
 
             {mode === 'discover' && (
               <div className="relative w-full h-full">
-                <img src="/images/boutique.jpg" alt="Omotesando Boutique" className="w-full h-full object-cover scale-105" />
+                <img src="images/boutique.jpg" alt="Omotesando Boutique" className="w-full h-full object-cover scale-105" />
                 <div
                   className="absolute inset-0"
                   style={{
@@ -407,7 +407,7 @@ export default function App() {
             {mode === 'find' && (
               <div className="relative w-full h-full">
                 <img
-                  src="/images/aoyama.jpg"
+                  src="images/aoyama.jpg"
                   alt=""
                   className="w-full h-full object-cover object-top scale-105"
                   style={{ filter: 'blur(26px) brightness(0.28) saturate(1.2)' }}

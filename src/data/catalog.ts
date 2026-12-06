@@ -68,7 +68,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: 'Sleeve', feel: 'Hits wrist bone', status: 'jade' },
       { zone: 'Size S Check', feel: 'Snug across back', status: 'warn' },
     ],
-    image: '/images/aoyama.jpg',
+    image: 'images/aoyama.jpg',
   },
   {
     id: 'auralee-slacks',
@@ -90,7 +90,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: '72cm Inseam', feel: 'Zero hemming', status: 'jade' },
       { zone: 'Thigh Ease', feel: 'Clean vertical fall', status: 'jade' },
     ],
-    image: '/images/aoyama.jpg',
+    image: 'images/aoyama.jpg',
   },
   {
     id: 'aton-coat',
@@ -112,7 +112,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: 'Belt Line', feel: 'Natural waist cinch', status: 'jade' },
       { zone: 'Midi Hem', feel: '4cm below knee', status: 'gold' },
     ],
-    image: '/images/ginza.jpg',
+    image: 'images/ginza.jpg',
   },
   {
     id: 'nicholson-trouser',
@@ -134,7 +134,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: 'Inseam', feel: 'Clean break', status: 'jade' },
       { zone: 'Size 1 Check', feel: 'Runs 2.5cm wide', status: 'warn' },
     ],
-    image: '/images/aoyama.jpg',
+    image: 'images/aoyama.jpg',
   },
   {
     id: 'mhl-jacket',
@@ -156,7 +156,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: 'Armhole', feel: 'Layers over silk/knit', status: 'jade' },
       { zone: 'Size I Check', feel: 'Tight over knitwear', status: 'warn' },
     ],
-    image: '/images/shibuya.jpg',
+    image: 'images/shibuya.jpg',
   },
   {
     id: 'ciota-denim',
@@ -178,7 +178,7 @@ export const GARMENTS: GarmentItem[] = [
       { zone: 'Inseam', feel: 'Clean single cuff', status: 'jade' },
       { zone: 'Stretch', feel: 'Rigid · Softens 1cm', status: 'gold' },
     ],
-    image: '/images/shibuya.jpg',
+    image: 'images/shibuya.jpg',
   },
 ];
 
@@ -189,7 +189,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     title: 'Aoyama Tailoring',
     sizeSummary: 'Blazer M · Trousers 1',
     match: 98,
-    image: '/images/aoyama.jpg',
+    image: 'images/aoyama.jpg',
     proactive: 'Shoulders opened +1.1 cm since your Oct SCANBE scan — Size M drapes cleanly with zero upper-back pull.',
     storeAction: 'Hold Look in Booth 2',
     ecAction: 'Order Verified Look',
@@ -205,7 +205,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     title: 'Ginza Espresso Coat',
     sizeSummary: 'Coat 02 · Knit S',
     match: 96,
-    image: '/images/ginza.jpg',
+    image: 'images/ginza.jpg',
     proactive: '9°C tonight for your 19:30 Ginza gallery dinner — 1 piece left in Size 02 at Ginza Six 3F.',
     storeAction: 'Hold Size 02 · Ginza Six',
     ecAction: 'Express 17:00 Delivery',
@@ -221,7 +221,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     title: 'Omotesando Cropped',
     sizeSummary: 'Jacket II · Denim 26',
     match: 97,
-    image: '/images/shibuya.jpg',
+    image: 'images/shibuya.jpg',
     proactive: 'Cropped slate-navy hem finishes right at your high hip — straight selvedge falls cleanly without ankle bunching.',
     storeAction: 'Hold at Omotesando B1F',
     ecAction: 'Order Cross-Brand Fit',
