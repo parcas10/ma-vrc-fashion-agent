@@ -43,6 +43,10 @@ export default function App() {
   const [bagIds, setBagIds] = useState<string[]>([]);
   const [activeSheet, setActiveSheet] = useState<SheetType>(null);
   const [showCeoLens, setShowCeoLens] = useState(true);
+  const [refBrand, setRefBrand] = useState<'UNIQLO M' | 'ZARA S' | 'AURALEE 1'>('AURALEE 1');
+  const [perspective, setPerspective] = useState<'customer' | 'staff'>('customer');
+  const [roiFootfall, setRoiFootfall] = useState(18000);
+  const [roiReturnRate, setRoiReturnRate] = useState(28);
 
   // Voice & Dynamic Island Agent state
   const [listening, setListening] = useState(false);
@@ -301,15 +305,78 @@ export default function App() {
             </button>
           </div>
 
-          <button onClick={() => setShowCeoLens((s) => !s)} className="mt-1 w-full py-2.5 rounded-xl btn-glass text-xs font-medium">
-            {showCeoLens ? 'Hide VRC CEO Lens' : 'Show VRC CEO Lens'}
-          </button>
+          <div className="pt-1 space-y-1.5">
+            <button
+              onClick={() => setPerspective((p) => (p === 'customer' ? 'staff' : 'customer'))}
+              className={`w-full py-2.5 rounded-xl text-xs font-semibold transition ${
+                perspective === 'staff' ? 'btn-lacquer' : 'btn-glass text-[#F3D9B1]'
+              }`}
+            >
+              {perspective === 'staff' ? '← Back to Customer App' : 'View Ten’in (Staff) Tablet'}
+            </button>
+            <button onClick={() => setShowCeoLens((s) => !s)} className="w-full py-2.5 rounded-xl btn-glass text-xs font-medium">
+              {showCeoLens ? 'Hide VRC CEO Lens' : 'Show VRC CEO Lens'}
+            </button>
+          </div>
         </div>
 
         {/* ============================================================
             CENTER: NATIVE MOBILE APP (393 × 836)
             ============================================================ */}
         <div className="device-shell" id="device">
+          {/* STORE ASSOCIATE (TEN'IN) CLIENTELING VIEW OVERLAY */}
+          {perspective === 'staff' && (
+            <div className="absolute inset-0 z-50 bg-[#11100E] text-[#FAF7F2] flex flex-col p-5 pt-14 space-y-4 overflow-y-auto no-scrollbar">
+              <div className="flex items-center justify-between border-b border-white/12 pb-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.18em] text-[#38D39F] font-semibold">
+                    Ten’in Clienteling Co-Pilot · Floor 2
+                  </p>
+                  <h2 className="font-couture text-2xl mt-0.5">Fitting Room 2 · MA-402</h2>
+                </div>
+                <button
+                  onClick={() => setPerspective('customer')}
+                  className="btn-glass px-3 py-1.5 rounded-full text-[11px] font-semibold"
+                >
+                  Exit Staff
+                </button>
+              </div>
+
+              <div className="rounded-2xl bg-[#38D39F]/14 border border-[#38D39F]/35 p-3.5 flex items-center gap-2.5 text-xs">
+                <Shield className="w-4 h-4 text-[#38D39F] shrink-0" />
+                <div>
+                  <div className="font-semibold text-[#66E5B9]">UAP Privacy Active — Zero Raw cm Exposed</div>
+                  <div className="text-[11px] text-white/75">Guest shared fit match only. Never displays body measurements.</div>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                <p className="text-[10px] uppercase tracking-[0.16em] text-[#F3D9B1] font-semibold">
+                  Bring to Fitting Room 2 ({bagIds.length || 2} pieces)
+                </p>
+                {(bagIds.length ? GARMENTS.filter((g) => bagIds.includes(g.id)) : GARMENTS.slice(0, 2)).map((g) => (
+                  <div key={g.id} className="liquid-glass rounded-2xl p-3.5 space-y-1.5">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] uppercase tracking-[0.14em] text-[#F3D9B1] font-semibold">{g.brand}</span>
+                      <span className="px-2.5 py-0.5 rounded-full btn-lacquer text-[11px] font-semibold">Bring {g.size}</span>
+                    </div>
+                    <div className="font-couture text-lg text-white">{g.name}</div>
+                    <div className="text-xs text-white/80">{g.fitDetail}</div>
+                    <div className="text-[11px] text-[#38D39F]">📍 {g.stockStore}</div>
+                  </div>
+                ))}
+              </div>
+
+              <div className="liquid-glass rounded-2xl p-3.5 space-y-2">
+                <div className="text-[10px] uppercase tracking-[0.16em] text-[#FF8A6E] font-semibold">
+                  AI Omotenashi Upsell Cue (+18% AOV)
+                </div>
+                <p className="text-xs text-white/85 leading-relaxed">
+                  Guest has a 19:30 Ginza dinner (9°C). Suggest trying the <strong>ATON Espresso Coat (Size 02)</strong> — 96% shoulder & midi hem match.
+                </p>
+              </div>
+            </div>
+          )}
           {/* FULL-BLEED BACKGROUND LAYER */}
           <div className="absolute inset-0 z-0 overflow-hidden">
             {mode === 'style' && (
@@ -658,8 +725,27 @@ export default function App() {
                     ))}
                   </div>
 
+                  {/* Interactive Brand-to-Brand Size Translator */}
+                  <div className="flex items-center justify-between gap-2 text-[11px] px-1">
+                    <span className="text-white/65 shrink-0">Translate from:</span>
+                    <div className="flex gap-1">
+                      {(['UNIQLO M', 'ZARA S', 'AURALEE 1'] as const).map((b) => (
+                        <button
+                          key={b}
+                          type="button"
+                          onClick={() => setRefBrand(b)}
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-semibold transition ${
+                            refBrand === b ? 'btn-lacquer' : 'bg-white/10 text-white/75 hover:text-white'
+                          }`}
+                        >
+                          {b}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
                   {/* Filtered Garments List */}
-                  <div className="space-y-2.5 overflow-y-auto no-scrollbar max-h-[345px] pr-0.5">
+                  <div className="space-y-2.5 overflow-y-auto no-scrollbar max-h-[315px] pr-0.5">
                     {filteredGarments.map((item) => {
                       const held = bagIds.includes(item.id);
                       return (
@@ -676,8 +762,7 @@ export default function App() {
                             </span>
                           </div>
                           <div className="text-xs text-white/95">
-                            <strong>{item.size}</strong>
-                            {item.translatedFrom ? ` · ${item.translatedFrom}` : ''}
+                            <strong>{item.size}</strong> · Translated from {refBrand} via UAP
                           </div>
                           <div className="flex items-center justify-between pt-2 border-t border-white/12">
                             <span className="text-[11px] text-white/75 truncate pr-2">
@@ -1027,22 +1112,60 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-                  <div className="text-[#F3D9B1] font-medium">AP-LC + Clothed</div>
-                  <div className="text-white/60">1s scan · Jan ’26</div>
+              {/* Interactive Partner Pilot ROI Calculator */}
+              <div className="pt-3 border-t border-white/10 space-y-2.5">
+                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.14em]">
+                  <span className="text-[#F3D9B1] font-semibold">Live Partner Pilot ROI</span>
+                  <span className="text-[#38D39F] font-semibold">Japan / EU Model</span>
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-                  <div className="text-[#F3D9B1] font-medium">UAP Passport</div>
-                  <div className="text-white/60">SCANBE × Apparel</div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px] tabular">
+                    <span className="text-white/65">Monthly Store Footfall</span>
+                    <span className="text-white font-semibold">{roiFootfall.toLocaleString()}</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={5000}
+                    max={50000}
+                    step={1000}
+                    value={roiFootfall}
+                    onChange={(e) => setRoiFootfall(Number(e.target.value))}
+                    className="machined-range"
+                    aria-label="Monthly Store Footfall"
+                  />
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-                  <div className="text-[#F3D9B1] font-medium">Dec ’25 2D VTO</div>
-                  <div className="text-white/60">Zero 3D CAD wait</div>
+
+                <div className="space-y-1">
+                  <div className="flex justify-between text-[11px] tabular">
+                    <span className="text-white/65">Baseline EC Return Rate</span>
+                    <span className="text-[#FF8A6E] font-semibold">{roiReturnRate}%</span>
+                  </div>
+                  <input
+                    type="range"
+                    min={15}
+                    max={40}
+                    step={1}
+                    value={roiReturnRate}
+                    onChange={(e) => setRoiReturnRate(Number(e.target.value))}
+                    className="machined-range"
+                    aria-label="Baseline EC Return Rate"
+                  />
                 </div>
-                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
-                  <div className="text-[#F3D9B1] font-medium">Pilot Target</div>
-                  <div className="text-white/60 tabular">-20% ret · +12% CVR</div>
+
+                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] tabular">
+                  <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10">
+                    <div className="text-white/55">UAP Scans / Mo</div>
+                    <div className="font-couture text-lg text-[#F3D9B1]">
+                      {Math.round(roiFootfall * 0.14).toLocaleString()}
+                    </div>
+                  </div>
+                  <div className="p-2.5 rounded-xl bg-[#38D39F]/12 border border-[#38D39F]/30">
+                    <div className="text-[#66E5B9]">Annual Return Saved</div>
+                    <div className="font-couture text-lg text-white">
+                      ¥{(((roiFootfall * 0.14 * 12 * 1.4) * (roiReturnRate / 100) * 0.22 * 4500) / 1_000_000).toFixed(1)}M
+                    </div>
+                  </div>
                 </div>
               </div>
             </div>
