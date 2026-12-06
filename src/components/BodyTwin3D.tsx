@@ -2,7 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import * as THREE from 'three';
 
 interface BodyTwin3DProps {
-  /** 0 = Oct 18 (SCANBE base), 1 = Dec 5 (Aoyama AP-LC, +1.1cm shoulders, +14% posture) */
+  /** 0 = Oct 18 (SCANBE base), 1 = Dec 5 (Aoyama AP-LC, +14% posture) */
   timeline?: number;
   scanning?: boolean;
   highlightZone?: 'shoulders' | 'waist' | 'inseam' | null;
