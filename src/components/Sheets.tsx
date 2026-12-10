@@ -254,7 +254,7 @@ export const Sheets: React.FC<SheetsProps> = ({
                 </div>
 
                 <p className="text-xs text-white/75 leading-relaxed">
-                  Stay in your everyday street clothes — zero undressing. Drag the 3D silhouette below or capture a live 1.0-second update directly into your private UAP Passport.
+                  Stay in your everyday street clothes. No undressing. Drag the 3D silhouette below or capture a live 1.0-second update directly into your private UAP Passport.
                 </p>
 
                 <div className="relative rounded-3xl overflow-hidden bg-[#070606] border border-white/14">
@@ -276,7 +276,7 @@ export const Sheets: React.FC<SheetsProps> = ({
                         ? 'Drag to rotate 3D twin · Street clothes OK'
                         : scanState === 'capturing'
                         ? 'Volumetric 1.0s laser sweep active…'
-                        : '✓ Synced to UAP (< 0.5 cm precision)'}
+                        : '✓ Synced to your UAP Passport'}
                     </span>
                   </div>
                 </div>
@@ -373,7 +373,7 @@ export const Sheets: React.FC<SheetsProps> = ({
                           <Check className="w-4 h-4" />
                           <span>
                             {channel === 'store'
-                              ? 'Confirmed — Ten’in notified for Booth 2'
+                              ? 'Confirmed · Ten’in notified for Booth 2'
                               : 'Order Confirmed · Arrives Tomorrow AM'}
                           </span>
                         </>

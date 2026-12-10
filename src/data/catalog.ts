@@ -18,6 +18,8 @@ export interface GarmentItem {
   stockEc: string;
   ease: { zone: string; feel: string; status: 'jade' | 'gold' | 'warn' }[];
   image: string;
+  /** Honest no: the agent tells the shopper to skip this piece and why. */
+  skip?: string;
 }
 
 export interface CuratedLook {
@@ -54,7 +56,7 @@ export const GARMENTS: GarmentItem[] = [
     name: 'Relaxed Super120s Wool Blazer',
     category: 'Blazers',
     size: 'Size M',
-    translatedFrom: 'Updated from Size S (+1.1cm shoulder)',
+    translatedFrom: 'M in this cut · S pulls across the back',
     match: 98,
     price: '¥68,000',
     priceNum: 68000,
@@ -63,7 +65,7 @@ export const GARMENTS: GarmentItem[] = [
     stockStore: 'Aoyama Flagship · Floor 2 Rack A3 (2 left)',
     stockEc: 'Ships today · Arrives tomorrow AM',
     ease: [
-      { zone: 'Shoulders', feel: 'Clean ease (+1.1cm)', status: 'jade' },
+      { zone: 'Shoulders', feel: 'Clean ease in M', status: 'jade' },
       { zone: 'Upper Back', feel: 'Zero pull buttoned', status: 'jade' },
       { zone: 'Sleeve', feel: 'Hits wrist bone', status: 'jade' },
       { zone: 'Size S Check', feel: 'Snug across back', status: 'warn' },
@@ -180,6 +182,27 @@ export const GARMENTS: GarmentItem[] = [
     ],
     image: 'images/shibuya.jpg',
   },
+  {
+    id: 'skip-tapered',
+    brand: 'YAECA',
+    name: 'Tapered Wool Twill Trouser',
+    category: 'Trousers',
+    size: 'No size fits',
+    translatedFrom: 'Tight at the hip in 1, long in the rise in 2',
+    match: 61,
+    price: '¥39,600',
+    priceNum: 39600,
+    fabric: 'Dense Wool Twill · Navy',
+    fitDetail: 'Cut narrow through the seat. Neither size sits well on you.',
+    stockStore: 'Aoyama Flagship · Rack B6',
+    stockEc: 'In stock online',
+    ease: [
+      { zone: 'Hip / Seat', feel: 'Tight in Size 1', status: 'warn' },
+      { zone: 'Rise', feel: 'Long in Size 2', status: 'warn' },
+    ],
+    image: 'images/aoyama.jpg',
+    skip: 'Skip this one. I would rather save you the fitting room.',
+  },
 ];
 
 export const CURATED_LOOKS: CuratedLook[] = [
@@ -190,12 +213,12 @@ export const CURATED_LOOKS: CuratedLook[] = [
     sizeSummary: 'Blazer M · Trousers 1',
     match: 98,
     image: 'images/aoyama.jpg',
-    proactive: 'Shoulders opened +1.1 cm since your Oct SCANBE scan — Size M drapes cleanly with zero upper-back pull.',
+    proactive: 'You sit between S and M at the shoulder. In this cut, M drapes cleanly with no pull across the upper back.',
     storeAction: 'Hold Look in Booth 2',
     ecAction: 'Order Verified Look',
     pieceIds: ['auralee-blazer', 'auralee-slacks'],
     nodes: [
-      { top: '32%', left: '61%', label: 'Size M Shoulder', detail: 'Zero pull · +1.1cm ease', zone: 'shoulders' },
+      { top: '32%', left: '61%', label: 'Size M Shoulder', detail: 'No pull · clean ease', zone: 'shoulders' },
       { top: '46%', left: '44%', label: '72.0 cm Break', detail: 'High waist · Zero hemming', zone: 'inseam' },
     ],
   },
@@ -206,7 +229,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     sizeSummary: 'Coat 02 · Knit S',
     match: 96,
     image: 'images/ginza.jpg',
-    proactive: '9°C tonight for your 19:30 Ginza gallery dinner — 1 piece left in Size 02 at Ginza Six 3F.',
+    proactive: '9°C tonight for your 19:30 Ginza gallery dinner · 1 piece left in Size 02 at Ginza Six 3F.',
     storeAction: 'Hold Size 02 · Ginza Six',
     ecAction: 'Express 17:00 Delivery',
     pieceIds: ['aton-coat'],
@@ -222,7 +245,7 @@ export const CURATED_LOOKS: CuratedLook[] = [
     sizeSummary: 'Jacket II · Denim 26',
     match: 97,
     image: 'images/shibuya.jpg',
-    proactive: 'Cropped slate-navy hem finishes right at your high hip — straight selvedge falls cleanly without ankle bunching.',
+    proactive: 'Cropped slate-navy hem finishes right at your high hip. Straight selvedge falls cleanly without ankle bunching.',
     storeAction: 'Hold at Omotesando B1F',
     ecAction: 'Order Cross-Brand Fit',
     pieceIds: ['mhl-jacket', 'ciota-denim'],
@@ -241,7 +264,7 @@ export const DISCOVER_SPOTS: DiscoverSpot[] = [
     walkMins: 3,
     x: 34,
     y: 44,
-    whisper: 'A softly belted espresso wool coat on the second rack matches your shoulder line — worth feeling the fabric yourself.',
+    whisper: 'A softly belted espresso wool coat on the second rack matches your shoulder line. Worth feeling the fabric yourself.',
     lightCue: 'Second rack by the stone bench · Size 02 in stock · Brushed wool-cashmere that layers cleanly over charcoal trousers.',
     openMap: '240m down Kotto-dori · Floor 1 left alcove · Zero fitting-room wait. Tap below to hold Size 02 anonymously until 18:30.',
     linkedGarmentId: 'aton-coat',
@@ -254,7 +277,7 @@ export const DISCOVER_SPOTS: DiscoverSpot[] = [
     x: 68,
     y: 36,
     whisper: 'If you feel like wandering: a raw Suvin-cotton straight cut here rarely needs hemming for your proportions.',
-    lightCue: 'Ask for Size 26 straight selvedge — clean single cuff without altering the original chain-stitch hem.',
+    lightCue: 'Ask for Size 26 straight selvedge: clean single cuff without altering the original chain-stitch hem.',
     openMap: '420m east toward Jingumae · Independent atelier · 2 pairs in Size 26 available right now.',
     linkedGarmentId: 'ciota-denim',
   },

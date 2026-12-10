@@ -1,0 +1,520 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Xavier Sorribas · Fashion Agentic AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Schibsted+Grotesk:wght@700;800;900&family=JetBrains+Mono:wght@500;600&family=Noto+Sans+JP:wght@900&display=swap" rel="stylesheet">
+<style>
+/* Tokens: identical to xaviersorribas.com. Layout: one 1920x1080 stage, persistent actors (phone, dial, tape) that move between beats. */
+:root{
+  --paper:#FAF9F5; --ink:#15140F; --acc:#E5402A; --acc-text:#bc2e1b; --mut:#6f6a60; --soft:#3c382f;
+  --line:rgba(20,18,12,.13); --jade:#17765f; --sand:#F3D9B1;
+  --fd:"Schibsted Grotesk",system-ui,sans-serif; --fb:"Hanken Grotesk",system-ui,sans-serif; --fm:"JetBrains Mono",ui-monospace,monospace;
+  --ease:cubic-bezier(.22,1,.36,1); --T:1.1s;
+  --shadow-lg:0 4px 8px rgba(20,18,12,.05),0 34px 60px -26px rgba(20,18,12,.4);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--paper);overflow:hidden}
+body{color:var(--ink);font-family:var(--fb);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+::selection{background:var(--acc);color:#fff}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+a{color:inherit;text-decoration:none}
+#stage{position:fixed;left:50%;top:50%;width:1920px;height:1080px;transform-origin:center;overflow:hidden;background:var(--paper);transition:background .8s var(--ease),color .8s var(--ease)}
+#stage.dark{background:var(--ink);color:var(--paper)}
+#stage.red{background:var(--acc);color:#fff}
+#stage.instant *,#stage.instant *::before,#stage.instant *::after{transition:none!important}
+
+/* ---------- captions ---------- */
+.cap{position:absolute;inset:0;pointer-events:none;z-index:30}
+.cap .cc{position:absolute;left:140px;top:0;bottom:60px;width:760px;display:flex;flex-direction:column;justify-content:center}
+.cap.wide .cc{width:1640px}
+.cap.top .cc{justify-content:flex-start;padding-top:150px}
+.cap .a{opacity:0;transform:translateY(30px);filter:blur(8px);transition:opacity .8s var(--ease),transform .8s var(--ease),filter .8s var(--ease)}
+.cap.on .a{opacity:1;transform:none;filter:blur(0)}
+.cap.out .a{opacity:0;transform:translateY(-20px);filter:blur(8px);transition-duration:.4s;transition-delay:0s!important}
+.cap.on button,.cap.on a,.cap.on .live{pointer-events:auto}
+.eb{font-family:var(--fm);font-size:19px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:var(--mut);display:inline-flex;align-items:center;gap:18px}
+.eb::before{content:"";width:44px;height:2px;background:var(--acc)}
+.dark .eb{color:#a8a296}
+.h1{font-family:var(--fd);font-weight:900;font-size:168px;line-height:.92;letter-spacing:-.045em}
+.h2{font-family:var(--fd);font-weight:900;font-size:84px;line-height:.98;letter-spacing:-.04em}
+.h2.sm{font-size:66px;line-height:1.02}
+.lead{font-size:31px;line-height:1.45;color:var(--soft)}
+.dark .lead{color:#cfc9bb}
+.acc{color:var(--acc)}
+.mono{font-family:var(--fm);font-weight:500;letter-spacing:.12em;text-transform:uppercase;font-size:16px;color:var(--mut)}
+.mt1{margin-top:14px}.mt2{margin-top:24px}.mt3{margin-top:36px}.mt4{margin-top:52px}
+.quote{font-family:var(--fd);font-weight:800;font-size:104px;line-height:1.03;letter-spacing:-.035em;max-width:16ch}
+.quote b{color:var(--acc);font-weight:800}
+.meta{display:flex;gap:80px;border-top:1.5px solid var(--line);padding-top:28px;margin-top:60px}
+.meta .l{font-family:var(--fm);font-size:15px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+.meta .v{font-size:25px;font-weight:500;margin-top:10px}
+.pill{font-family:var(--fm);font-size:17px;letter-spacing:.07em;text-transform:uppercase;color:var(--soft);border:1.5px solid var(--line);padding:12px 20px;border-radius:999px;background:rgba(255,255,255,.6);transition:all .35s var(--ease)}
+.pill.on{background:var(--acc);border-color:var(--acc);color:#fff;transform:translateY(-3px)}
+.dark .pill{color:#e9e4d8;border-color:rgba(255,255,255,.22);background:rgba(255,255,255,.06)}
+.dark .pill.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+
+/* ---------- chrome ---------- */
+.chrome{position:absolute;left:140px;right:140px;bottom:40px;display:flex;justify-content:space-between;align-items:center;z-index:40;transition:opacity .6s}
+.chrome .brand{font-family:var(--fd);font-weight:700;font-size:21px}
+.chrome .sec,.chrome .count{font-family:var(--fm);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.chrome .count b{color:var(--acc-text);font-weight:600}
+.dark .chrome .count b,.red .chrome .count b{color:#fff}
+.dark .chrome .sec,.dark .chrome .count,.red .chrome .sec,.red .chrome .count{color:rgba(255,255,255,.6)}
+#stage.no-chrome .chrome{opacity:0;pointer-events:none}
+/* tape measure = progress (the film's thread) */
+#tape{position:absolute;left:0;right:0;bottom:0;height:22px;z-index:39;background:var(--sand);overflow:hidden;transition:opacity .6s}
+#tape i{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(21,20,15,.85) 0 2px,transparent 2px 12px);-webkit-mask:linear-gradient(#000 0 45%,transparent 45%);mask:linear-gradient(#000 0 45%,transparent 45%)}
+#tape b{position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(21,20,15,.9) 0 3px,transparent 3px 120px)}
+#tape u{position:absolute;left:0;top:0;bottom:0;width:0;background:var(--acc);mix-blend-mode:multiply;transition:width .9s var(--ease)}
+#stage.no-chrome #tape{opacity:0}
+
+/* ---------- actors ---------- */
+.actor{position:absolute;left:0;top:0;opacity:0;will-change:transform,opacity;transition:transform var(--T) var(--ease),opacity .8s var(--ease)}
+.phone{width:430px;height:900px;border-radius:62px;background:#0b0a08;padding:11px;box-shadow:0 0 0 2px rgba(255,255,255,.14) inset,0 60px 90px -40px rgba(20,18,12,.55),0 8px 16px rgba(20,18,12,.12);z-index:12}
+.phone .scr{position:relative;width:100%;height:100%;border-radius:52px;overflow:hidden;background:#15130f}
+.phone img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .6s var(--ease),transform 1.2s var(--ease);transform:scale(1.04)}
+.phone[data-screen=style] img[data-s=style],.phone[data-screen=find] img[data-s=find],.phone[data-screen=skip] img[data-s=skip],.phone[data-screen=discover] img[data-s=discover],.phone[data-screen=body] img[data-s=body],.phone[data-screen=scan] img[data-s=scan],.phone[data-screen=ask] img[data-s=ask],.phone[data-screen=held] img[data-s=held]{opacity:1;transform:none}
+.phone iframe{position:absolute;inset:0;width:100%;height:100%;border:0;display:none;background:#15130f}
+.phone.live iframe{display:block}
+.phone.live{pointer-events:auto}
+
+/* dial */
+.dial{width:620px;height:620px;z-index:11}
+.dial svg{width:100%;height:100%;overflow:visible}
+.dial .needle{transform-origin:310px 310px;transition:transform 1s cubic-bezier(.34,1.56,.64,1)}
+.dial text{font-family:var(--fm);font-size:19px;letter-spacing:.14em;fill:var(--mut);transition:fill .4s}
+.dial text.on{fill:var(--acc-text);font-weight:600}
+.dial .stopdot{fill:var(--ink);transition:fill .4s,r .4s}
+.dial .stopdot.on{fill:var(--acc)}
+.dial .hit{fill:transparent;cursor:pointer;pointer-events:auto}
+.dialcap{position:absolute;left:0;right:0;top:268px;text-align:center;font-family:var(--fd);font-weight:900;font-size:40px;letter-spacing:-.02em}
+.dialcap small{display:block;font-family:var(--fm);font-weight:500;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);margin-top:8px}
+
+/* thesis lines */
+.tl{display:flex;align-items:baseline;gap:34px;white-space:nowrap;font-family:var(--fd);font-weight:900;font-size:106px;line-height:1.02;letter-spacing:-.045em;color:rgba(21,20,15,.2);transition:color .6s var(--ease),transform .6s var(--ease)}
+.tl span{flex:none;width:250px;font-family:var(--fm);font-weight:500;font-size:19px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);opacity:0;transition:opacity .5s}
+.tl.on{color:var(--ink);transform:translateX(18px)}
+.tl.on em{color:var(--acc);font-style:normal}
+.tl.on span{opacity:1}
+
+/* scan value meters */
+.meters{display:grid;grid-template-columns:560px 1fr 190px;gap:16px 34px;align-items:center;width:1560px}
+.meters .n{font-size:30px;font-weight:600}
+.meters .n small{display:block;font-size:20px;font-weight:400;color:var(--mut);margin-top:2px}
+.meters .bar{height:18px;border-radius:9px;background:rgba(20,18,12,.08);overflow:hidden}
+.meters .bar i{display:block;height:100%;width:0;border-radius:9px;background:var(--acc);transition:width 1.3s var(--ease)}
+.cap.on .meters .bar i{width:var(--w)}
+.meters .v{font-family:var(--fm);font-size:17px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.meters .lo i{background:var(--mut)}
+
+/* story steps */
+.steps{display:flex;gap:10px;flex-wrap:wrap}
+.storyT{font-family:var(--fd);font-weight:900;font-size:76px;line-height:1;letter-spacing:-.04em;min-height:160px;transition:opacity .3s,transform .3s}
+.storyP{font-size:30px;line-height:1.45;color:var(--soft);min-height:176px;transition:opacity .3s}
+.swap{opacity:0;transform:translateY(10px)}
+.bubble{position:absolute;z-index:14;max-width:420px;padding:20px 26px;border-radius:26px;font-size:25px;line-height:1.35;font-weight:500;box-shadow:var(--shadow-lg);opacity:0;transform:translateY(16px) scale(.96);transition:opacity .5s var(--ease),transform .5s var(--ease)}
+.bubble.on{opacity:1;transform:none}
+.bubble.u{background:var(--ink);color:#fff;border-bottom-right-radius:6px}
+.bubble.m{background:#fff;border:1.5px solid var(--line);border-bottom-left-radius:6px}
+.bubble.m b{color:var(--acc-text)}
+
+/* store vs online */
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:40px;width:1640px}
+.panel{border:1.5px solid var(--line);border-radius:22px;background:#fff;padding:44px 48px;min-height:640px;position:relative;overflow:hidden}
+.panel h3{font-family:var(--fd);font-weight:900;font-size:54px;letter-spacing:-.03em;line-height:1.02}
+.panel p{font-size:27px;line-height:1.45;color:var(--soft);margin-top:16px;max-width:34ch}
+.hangers{position:absolute;left:48px;right:48px;bottom:44px;display:flex;gap:12px;align-items:flex-end}
+.hg{width:58px;height:120px;border-radius:14px 14px 8px 8px;background:var(--ink);position:relative;transition:opacity .8s var(--ease),transform .8s var(--ease),background .8s}
+.hg::before{content:"";position:absolute;left:50%;top:-26px;width:26px;height:26px;margin-left:-13px;border:4px solid var(--ink);border-bottom-color:transparent;border-radius:50%}
+.cap.on .hg.drop{opacity:.12;transform:translateY(26px) scale(.9)}
+.cap.on .hg.keep{background:var(--acc)}
+.big6{position:absolute;right:48px;bottom:36px;font-family:var(--fd);font-weight:900;font-size:150px;letter-spacing:-.05em;line-height:.9}
+.big6 small{font-family:var(--fm);font-weight:500;font-size:17px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut);display:block;text-align:right}
+.conf{position:absolute;left:48px;right:48px;bottom:44px}
+.conf .rowc{display:flex;justify-content:space-between;font-family:var(--fm);font-size:17px;letter-spacing:.1em;text-transform:uppercase;color:var(--mut);margin-top:18px}
+.conf .bar{height:16px;border-radius:8px;background:rgba(20,18,12,.08);overflow:hidden;margin-top:8px}
+.conf .bar i{display:block;height:100%;width:0;background:var(--jade);border-radius:8px;transition:width 1.4s var(--ease) .5s}
+.cap.on .conf .bar i{width:var(--w)}
+
+/* test lanes */
+.lanes{width:1640px;display:grid;gap:18px}
+.lane{display:grid;grid-template-columns:430px 1fr 260px;gap:30px;align-items:center;border:1.5px solid var(--line);border-radius:18px;background:#fff;padding:26px 32px}
+.lane b{font-family:var(--fd);font-size:36px;letter-spacing:-.02em}
+.lane small{display:block;font-size:21px;color:var(--mut);font-weight:400;margin-top:2px}
+.track{height:20px;border-radius:10px;background:repeating-linear-gradient(90deg,rgba(20,18,12,.1) 0 14px,transparent 14px 24px);position:relative;overflow:hidden}
+.track i{position:absolute;inset:0;width:38%;border-radius:10px;background:linear-gradient(90deg,transparent,var(--c,var(--mut)),transparent);animation:sweep 2.6s ease-in-out infinite}
+@keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(270%)}}
+.lane .q{font-family:var(--fm);font-size:16px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut);text-align:right}
+.lane.hero{border-color:rgba(229,64,42,.45);background:rgba(229,64,42,.05)}
+.lane.hero .track i{--c:var(--acc)}
+
+/* pilot tiles */
+.pilot{display:grid;grid-template-columns:1.25fr 1fr;gap:44px;width:1640px}
+.col h4{font-family:var(--fm);font-size:17px;letter-spacing:.16em;text-transform:uppercase;color:var(--acc-text);display:flex;align-items:center;gap:14px;margin-bottom:18px}
+.col h4::before{content:"";width:30px;height:2px;background:var(--acc)}
+.col.later h4{color:var(--mut)}.col.later h4::before{background:var(--mut)}
+.tiles{display:flex;flex-wrap:wrap;gap:12px}
+.tile{font-size:25px;font-weight:600;padding:16px 22px;border-radius:14px;background:var(--ink);color:#fff}
+.col.later .tile{background:transparent;color:var(--soft);border:1.5px dashed rgba(20,18,12,.3);font-weight:500}
+.kpis{display:flex;gap:56px;margin-top:44px;border-top:1.5px solid var(--line);padding-top:28px}
+.kpis div b{font-family:var(--fd);font-weight:900;font-size:88px;letter-spacing:-.04em;line-height:.9;display:block}
+.kpis div span{font-family:var(--fm);font-size:16px;letter-spacing:.13em;text-transform:uppercase;color:var(--mut)}
+
+/* orbit */
+.orbit{width:760px;height:760px;z-index:10}
+.orbit .ringo{position:absolute;inset:60px;border:1.5px dashed rgba(255,255,255,.28);border-radius:50%;animation:spin 60s linear infinite}
+.orbit .core{position:absolute;left:50%;top:50%;width:250px;height:250px;margin:-125px;border-radius:50%;background:var(--acc);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;font-family:var(--fd);font-weight:900;font-size:34px;line-height:1.05;box-shadow:0 0 0 18px rgba(229,64,42,.18),0 0 0 44px rgba(229,64,42,.08)}
+.orbit .core small{font-family:var(--fm);font-weight:500;font-size:13px;letter-spacing:.14em;margin-top:8px;opacity:.9}
+.orbit .sat{position:absolute;left:50%;top:50%;width:230px;height:66px;margin:-33px -115px;border-radius:33px;background:#fff;color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:600;font-size:21px;transform:rotate(var(--a)) translate(320px) rotate(calc(var(--a) * -1))}
+.orbit .dot{position:absolute;left:50%;top:50%;width:14px;height:14px;margin:-7px;border-radius:50%;background:var(--sand);animation:flow 2.8s var(--ease) infinite;animation-delay:var(--d)}
+@keyframes flow{0%{transform:rotate(var(--a)) translate(140px);opacity:0}20%{opacity:1}100%{transform:rotate(var(--a)) translate(240px);opacity:0}}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* idea cards */
+.ideas{display:grid;grid-template-columns:repeat(3,1fr);gap:28px;width:1640px}
+.idea{border-radius:22px;border:1.5px solid var(--line);background:#fff;padding:40px 40px 44px;min-height:440px;display:flex;flex-direction:column;gap:16px;transition:transform .5s var(--ease),box-shadow .5s var(--ease),border-color .3s}
+.idea:hover{transform:translateY(-8px) rotate(-.6deg);box-shadow:var(--shadow-lg);border-color:var(--acc)}
+.idea h3{font-family:var(--fd);font-weight:900;font-size:50px;letter-spacing:-.03em;line-height:1.02}
+.idea p{font-size:26px;line-height:1.45;color:var(--soft)}
+.idea .mono{color:var(--acc-text)}
+
+/* film */
+#film{position:absolute;inset:0;z-index:25;background:#000;opacity:0;pointer-events:none;transition:opacity .6s var(--ease)}
+#film.on{opacity:1;pointer-events:auto}
+#film video{width:100%;height:100%;object-fit:contain;display:block}
+#film .hint{position:absolute;left:0;right:0;bottom:26px;text-align:center;font-family:var(--fm);font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);transition:opacity .5s}
+#film.playing .hint{opacity:0}
+
+/* proof */
+.proofs{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;width:1640px;border-top:1.5px solid var(--line);padding-top:36px}
+.proofs b{font-family:var(--fd);font-weight:900;font-size:104px;letter-spacing:-.05em;line-height:.9;display:block}
+.proofs b em{font-style:normal;color:var(--acc)}
+.proofs h3{font-family:var(--fd);font-weight:800;font-size:30px;letter-spacing:-.02em;margin-top:18px}
+.proofs p{font-size:23px;line-height:1.45;color:var(--soft);margin-top:8px}
+.contact{border-top:1.5px solid rgba(255,255,255,.2);margin-top:44px;width:1100px}
+.contact a{display:flex;justify-content:space-between;align-items:center;padding:22px 0;border-bottom:1.5px solid rgba(255,255,255,.2);font-family:var(--fd);font-weight:700;font-size:38px;letter-spacing:-.02em;transition:color .25s}
+.contact a span{font-family:var(--fm);font-weight:500;font-size:15px;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55)}
+.contact a:hover{color:var(--acc)}
+.seal{display:inline-flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:22px;background:var(--acc);color:#fff;font-family:"Noto Sans JP",sans-serif;font-weight:900;font-size:74px;transform:rotate(-5deg);box-shadow:0 0 0 5px var(--acc),inset 0 0 0 4px rgba(255,255,255,.85)}
+
+/* overview, notes, help */
+#overview{position:fixed;inset:0;z-index:70;background:rgba(250,249,245,.97);backdrop-filter:blur(10px);overflow:auto;padding:48px 64px;opacity:0;visibility:hidden;transition:opacity .35s var(--ease),visibility 0s .35s}
+#overview.open{opacity:1;visibility:visible;transition:opacity .35s var(--ease)}
+#overview h3{font-family:var(--fd);font-weight:900;font-size:40px;letter-spacing:-.03em;margin-bottom:24px}
+#overview .og{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+#overview button{text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:16px 18px;transition:transform .25s var(--ease),border-color .25s}
+#overview button:hover{transform:translateY(-3px);border-color:var(--acc)}
+#overview button.cur{border-color:var(--acc);box-shadow:0 0 0 3px rgba(229,64,42,.18)}
+#overview small{font-family:var(--fm);font-size:12px;letter-spacing:.1em;color:var(--acc-text)}
+#overview b{display:block;font-family:var(--fd);font-weight:800;font-size:19px;line-height:1.15;margin-top:4px}
+#notes{position:fixed;left:0;right:0;bottom:0;max-height:38vh;overflow:auto;background:rgba(21,20,15,.95);color:#f1efe8;font-size:17px;line-height:1.55;padding:20px 32px 26px;z-index:60;transform:translateY(100%);transition:transform .4s var(--ease)}
+#notes.open{transform:none}
+#notes .h{font-family:var(--fm);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#a59f92;margin-bottom:8px}
+#notes ul{padding-left:20px}
+#help{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:50;font-family:var(--fm);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#fff;background:rgba(21,20,15,.8);padding:8px 14px;border-radius:999px;transition:opacity .6s}
+#help.hide{opacity:0;pointer-events:none}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition-duration:.01s!important}}
+</style>
+</head>
+<body>
+<div id="stage">
+
+  <!-- persistent actors -->
+  <div class="actor phone" data-actor="phone" data-screen="style"><div class="scr">
+    <img data-s="style" src="assets/s-style.jpg" alt="MA prototype, Style me"><img data-s="find" src="assets/s-find.jpg" alt="MA prototype, Help me find it"><img data-s="skip" src="assets/s-skip.jpg" alt="MA prototype, the skip card"><img data-s="discover" src="assets/s-discover.jpg" alt="MA prototype, Let me discover"><img data-s="body" src="assets/s-body.jpg" alt="MA prototype, body twin"><img data-s="scan" src="assets/s-scan.jpg" alt="MA prototype, one second scan"><img data-s="ask" src="assets/s-ask.jpg" alt="MA prototype, asking the agent"><img data-s="held" src="assets/s-held.jpg" alt="MA prototype, look held in the fitting room">
+    <iframe id="live" title="MA live prototype" loading="lazy"></iframe>
+  </div></div>
+
+  <div class="actor dial" data-actor="dial">
+    <svg viewBox="0 0 620 620">
+      <circle cx="310" cy="310" r="250" fill="none" stroke="#15140F" stroke-width="3"/>
+      <circle cx="310" cy="310" r="226" fill="none" stroke="rgba(20,18,12,.18)" stroke-width="22" stroke-dasharray="2 10.3"/>
+      <g id="stops"></g>
+      <g class="needle" id="needle"><rect x="310" y="302" width="214" height="16" rx="8" fill="#E5402A"/></g>
+      <circle cx="310" cy="310" r="150" fill="#FAF9F5" stroke="rgba(20,18,12,.13)" stroke-width="1.5"/>
+    </svg>
+    <div class="dialcap"><span id="dialT">Executes</span><small id="dialS">Help me find it</small></div>
+  </div>
+
+  <div class="actor orbit" data-actor="orbit">
+    <div class="ringo"></div>
+    <i class="dot" style="--a:-90deg;--d:0s"></i><i class="dot" style="--a:-18deg;--d:.5s"></i><i class="dot" style="--a:54deg;--d:1s"></i><i class="dot" style="--a:126deg;--d:1.5s"></i><i class="dot" style="--a:198deg;--d:2s"></i>
+    <div class="sat" style="--a:-90deg">Department store</div><div class="sat" style="--a:-18deg">Select shop</div><div class="sat" style="--a:54deg">Brand app</div><div class="sat" style="--a:126deg">Gym</div><div class="sat" style="--a:198deg">Lingerie</div>
+    <div class="core">One body ID<small>THE SHOPPER OWNS IT</small></div>
+  </div>
+
+  <div class="bubble u" id="bu" style="left:900px;top:215px">Navy wide trousers, washable, under ¥20,000. Don't change my style.</div>
+  <div class="bubble m" id="bm" style="left:900px;top:215px">Four pairs on this floor. <b>Skip the tapered one</b>, it is tight at your hip in every size.</div>
+
+  <div id="film"><video id="vid" src="assets/hype.mp4" preload="metadata" playsinline></video><div class="hint">Click or press P to play · M for sound</div></div>
+
+  <!-- 01 -->
+  <div class="cap wide" data-cap="title"><div class="cc">
+    <div class="eb a">Fashion Agentic AI · A point of view for VRC</div>
+    <h1 class="h1 a mt3" style="font-size:150px">One body.<br>Three intentions<span class="acc">.</span></h1>
+    <div class="meta a" style="width:900px"><div><div class="l">Presented by</div><div class="v">Xavier Sorribas</div></div><div><div class="l">Date</div><div class="v">14 December 2026</div></div></div>
+  </div></div>
+
+  <!-- 02 -->
+  <div class="cap wide" data-cap="question"><div class="cc">
+    <div class="eb a">The line in your brief I kept coming back to</div>
+    <p class="quote a mt3">When does precise body information <b>genuinely improve</b> the decision?</p>
+    <p class="lead a mt4" style="max-width:36ch">I treated it as the brief. Everything that follows is my answer to it.</p>
+  </div></div>
+
+  <!-- 03 -->
+  <div class="cap wide" data-cap="thesis"><div class="cc">
+    <div class="eb a">My answer in one breath</div>
+    <div class="mt3">
+      <div class="tl a" data-tl="0"><span>Help me find it</span><div><em>Fit</em> is the way in.</div></div>
+      <div class="tl a" data-tl="1"><span>Style me</span><div><em>Style</em> keeps people.</div></div>
+      <div class="tl a" data-tl="2"><span>Let me discover</span><div><em>Discovery</em> is the signature.</div></div>
+    </div>
+  </div></div>
+
+  <!-- 04 -->
+  <div class="cap" data-cap="dial"><div class="cc" style="width:680px">
+    <div class="eb a">One frame for all three</div>
+    <h2 class="h2 a mt2">One body profile.<br>One dial<span class="acc">.</span></h2>
+    <p class="lead a mt3">The three intentions are three settings of how much the agent speaks. It hints, it executes, or it leads. The shopper holds the dial.</p>
+    <div class="row a mt3"><button class="pill" data-dial="0">Let me discover</button><button class="pill" data-dial="1">Help me find it</button><button class="pill" data-dial="2">Style me</button></div>
+  </div></div>
+
+  <!-- 05 -->
+  <div class="cap wide" data-cap="decides"><div class="cc">
+    <div class="eb a">Where the scan decides</div>
+    <h2 class="h2 sm a mt2">Body data matters most where cloth forgives least<span class="acc">.</span></h2>
+    <div class="meters mt4">
+      <div class="n a">Tailored jackets, trousers, denim<small>Low stretch. Shoulder, rise and hip show.</small></div><div class="bar a"><i style="--w:96%"></i></div><div class="v a">Decisive</div>
+      <div class="n a">The same piece across two brands<small>Size labels do not transfer. The body does.</small></div><div class="bar a"><i style="--w:92%"></i></div><div class="v a">Decisive</div>
+      <div class="n a">Buying for someone else<small>The buyer knows nothing about the wearer.</small></div><div class="bar a"><i style="--w:90%"></i></div><div class="v a">Decisive</div>
+      <div class="n a">Buying online, unseen<small>The scan is the only fitting room.</small></div><div class="bar a"><i style="--w:72%"></i></div><div class="v a">Strong</div>
+      <div class="n a">Why a look suits me<small>Proportion explains the choice.</small></div><div class="bar a"><i style="--w:62%"></i></div><div class="v a">Strong</div>
+      <div class="n a">Oversized cuts, knits, accessories<small>Height and usual size are enough.</small></div><div class="bar lo a"><i style="--w:22%"></i></div><div class="v a">Light</div>
+    </div>
+  </div></div>
+
+  <!-- 06 -->
+  <div class="cap" data-cap="start"><div class="cc">
+    <div class="eb a">A · Where I would start in Japan</div>
+    <h2 class="h2 a mt2">Start with Mika<span class="acc">.</span></h2>
+    <p class="lead a mt3">Working women in their thirties and forties in Tokyo. They shop multi-brand floors and buy the same brands online. Bodies change in these years and "my usual size" stops working.</p>
+    <p class="lead a mt2"><b>"I know what I want. Tell me which one fits, in which size, and where it is in stock."</b></p>
+    <div class="row a mt3"><span class="pill">Trousers</span><span class="pill">Denim</span><span class="pill">Tailored jackets</span><span class="pill">Dresses</span></div>
+  </div></div>
+
+  <!-- 07 -->
+  <div class="cap" data-cap="story"><div class="cc" style="width:700px">
+    <div class="eb a">B · One shopper, end to end</div>
+    <div class="storyT a mt3" id="storyT">Scan once.</div>
+    <p class="storyP a mt2" id="storyP">Mika steps into the store scanner in her own clothes. One second. A minute later her profile is on her phone and she chooses which brands may use it.</p>
+    <div class="steps a mt3" id="steps"></div>
+  </div></div>
+
+  <!-- 08 -->
+  <div class="cap wide" data-cap="channels"><div class="cc">
+    <div class="eb a">Store and online are two different jobs</div>
+    <div class="duo mt3">
+      <div class="panel a"><div class="mono">In the store</div><h3 class="mt1">Shrink the pile.</h3><p>The agent picks what is worth carrying to the fitting room and has the sizes ready with the staff.</p>
+        <div class="hangers"><i class="hg keep"></i><i class="hg drop"></i><i class="hg keep"></i><i class="hg drop"></i><i class="hg drop"></i><i class="hg drop"></i></div>
+        <div class="big6">6 → <span class="acc">2</span><small>Try-ons, illustrative</small></div></div>
+      <div class="panel a"><div class="mono">Online</div><h3 class="mt1">Stand in for the fitting room.</h3><p>No mirror, no staff. The agent has to give enough certainty to buy unseen.</p>
+        <div class="conf"><div class="rowc"><span>Size in this brand</span><span>Known</span></div><div class="bar"><i style="--w:94%"></i></div><div class="rowc"><span>How it sits on my proportions</span><span>Shown</span></div><div class="bar"><i style="--w:78%"></i></div><div class="rowc"><span>Hem length, sent ready</span><span>Done</span></div><div class="bar"><i style="--w:88%"></i></div></div></div>
+    </div>
+  </div></div>
+
+  <!-- 09 -->
+  <div class="cap wide" data-cap="test"><div class="cc">
+    <div class="eb a">C · What I would validate first</div>
+    <h2 class="h2 sm a mt2">Let the scan earn its place, category by category<span class="acc">.</span></h2>
+    <div class="lanes mt3">
+      <div class="lane a"><div><b>Usual size</b><small>What shoppers do today</small></div><div class="track"><i></i></div><div class="q">First size fits?</div></div>
+      <div class="lane a"><div><b>Typed height and weight</b><small>What a form can know</small></div><div class="track"><i style="animation-delay:.5s"></i></div><div class="q">First size fits?</div></div>
+      <div class="lane hero a"><div><b>3D scan</b><small>What only VRC knows</small></div><div class="track"><i style="animation-delay:1s"></i></div><div class="q" style="color:var(--acc-text)">Has to win clearly</div></div>
+    </div>
+    <div class="row a mt3"><span class="pill on">1 · Does the scan beat the form?</span><span class="pill">2 · Do shoppers come back within 30 days?</span><span class="pill">3 · Which single number makes the retailer fund phase two?</span></div>
+  </div></div>
+
+  <!-- 10 -->
+  <div class="cap wide" data-cap="pilot"><div class="cc">
+    <div class="eb a">D · How I would make it real</div>
+    <h2 class="h2 sm a mt2">A pilot a small team can ship<span class="acc">.</span></h2>
+    <div class="pilot mt3">
+      <div class="col"><h4 class="a">In the first pilot</h4><div class="tiles"><span class="tile a">One retailer</span><span class="tile a">One or two stores with a scanner</span><span class="tile a">Help me find it, in full</span><span class="tile a">A light Style me</span><span class="tile a">200 to 500 products with garment measurements</span><span class="tile a">Stock by store</span><span class="tile a">A view for shop staff</span><span class="tile a">Inside LINE or the retailer's app</span></div></div>
+      <div class="col later"><h4 class="a">Next, once the numbers hold</h4><div class="tiles"><span class="tile a">Let me discover at scale</span><span class="tile a">3D try-on from garment CAD</span><span class="tile a">Checkout</span><span class="tile a">Digital closet</span><span class="tile a">Family sharing</span><span class="tile a">A second retailer</span></div></div>
+    </div>
+    <div class="kpis a"><div><b>1</b><span>Retailer</span></div><div><b>3</b><span>Fit-critical categories</span></div><div><b>10</b><span>Weeks</span></div><div><b class="acc">1</b><span>Number agreed up front</span></div></div>
+  </div></div>
+
+  <!-- 11 -->
+  <div class="cap" data-cap="partner"><div class="cc">
+    <div class="eb a">For partners</div>
+    <h2 class="h2 a mt2">The retailer keeps the shopper. VRC carries the body<span class="acc">.</span></h2>
+    <p class="lead a mt3">Your platform already works this way: partners receive a best size or a try-on image, and the raw data stays with the person. The agent makes that promise visible, and it is what lets one scan serve many brands.</p>
+    <div class="row a mt3"><span class="pill">Fitting-room conversion</span><span class="pill">Units per sale</span><span class="pill">Store to online repeat</span></div>
+  </div></div>
+
+  <!-- 12 -->
+  <div class="cap wide" data-cap="ideas"><div class="cc">
+    <div class="eb a">Three ideas beyond the brief</div>
+    <div class="ideas mt3">
+      <div class="idea a live"><div class="mono">Adoption</div><h3>Give it to shop staff first.</h3><p>In Japanese retail the staff are the trusted stylists. An agent that makes them better gets welcomed by the retailer.</p></div>
+      <div class="idea a live"><div class="mono">Reach</div><h3>Start where the scans already are.</h3><p>People scanned through Wacoal's SCANBE and SCANBE base are a ready audience, if they can carry their profile to fashion.</p></div>
+      <div class="idea a live"><div class="mono">Wedge</div><h3>Buying for someone else.</h3><p>A gift buyer knows nothing about the wearer's body. Consent-based sharing makes the scan worth the most here.</p></div>
+    </div>
+  </div></div>
+
+  <!-- 13 film: caption-free -->
+  <div class="cap" data-cap="film"></div>
+
+  <!-- 14 -->
+  <div class="cap" data-cap="live"><div class="cc">
+    <div class="a"><span class="seal">間</span></div>
+    <h2 class="h2 a mt3">And it is real<span class="acc">.</span></h2>
+    <p class="lead a mt3">MA is a working prototype. Every screen in the film is this app. Try it now, or ask it for navy wide trousers.</p>
+    <div class="row a mt3"><a class="pill on" id="openLive" target="_blank" rel="noopener">Open full screen →</a><span class="pill">Concept · illustrative data</span></div>
+  </div></div>
+
+  <!-- 15 -->
+  <div class="cap wide" data-cap="me"><div class="cc">
+    <div class="eb a">Why I would love to build this with you</div>
+    <h2 class="h2 sm a mt2">I take products from a question to a market<span class="acc">.</span></h2>
+    <div class="proofs mt4">
+      <div class="a"><b>5M<em>+</em></b><h3>Farmers on FarmWeather</h3><p>Led research and design from concept to launch, adapted market by market across Asia and Africa.</p></div>
+      <div class="a"><b>€3M<em>+</em></b><h3>A consulting practice from zero</h3><p>Built the Brussels UX practice at everis, owning sales, client delivery and margins.</p></div>
+      <div class="a"><b>MVP</b><h3>Hypothesis to approved pilot</h3><p>Set up Yara's rapid design team. Zero Plot went from a business question to Stage 4 MVP approval.</p></div>
+    </div>
+  </div></div>
+
+  <!-- 16 -->
+  <div class="cap wide" data-cap="thanks"><div class="cc">
+    <div class="eb a">Thank you · ありがとうございます</div>
+    <h1 class="h1 a mt3" style="font-size:150px">Shall we open it up<span class="acc">?</span></h1>
+    <div class="contact a"><a href="https://www.xaviersorribas.com" target="_blank" rel="noopener">xaviersorribas.com<span>Portfolio</span></a><a href="https://github.com/parcas10" target="_blank" rel="noopener">github.com/parcas10<span>GitHub</span></a></div>
+  </div></div>
+
+  <div class="chrome"><div class="brand">Xavier Sorribas</div><button class="sec" id="sec"></button><div class="count" id="count"></div></div>
+  <div id="tape"><b></b><i></i><u id="bar"></u></div>
+</div>
+
+<div id="overview"><h3>Index</h3><div class="og" id="ovbody"></div></div>
+<div id="notes"><div class="h" id="notes-n"></div><div id="notes-body"></div></div>
+<div id="help">← → next · O index · F fullscreen · N notes</div>
+
+<script>
+(function(){
+'use strict';
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const stage=$('#stage'), phone=$('[data-actor=phone]'), film=$('#film'), vid=$('#vid'), live=$('#live');
+const APP=location.pathname.indexOf('/deck/')>=0?'../index.html':'app/index.html';
+$('#openLive').href=APP;
+
+/* dial */
+const STOPS=[{a:-150,t:'Hints',s:'Let me discover',scr:'discover'},{a:-90,t:'Executes',s:'Help me find it',scr:'find'},{a:-30,t:'Leads',s:'Style me',scr:'style'}];
+(function(){let h='';STOPS.forEach((s,i)=>{const r=s.a*Math.PI/180,x=310+Math.cos(r)*250,y=310+Math.sin(r)*250,tx=310+Math.cos(r)*318,ty=310+Math.sin(r)*318;
+  h+=`<circle class="stopdot" data-i="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="10"/><text data-i="${i}" x="${tx.toFixed(1)}" y="${(ty+6).toFixed(1)}" text-anchor="middle">${s.t.toUpperCase()}</text><circle class="hit" data-dial="${i}" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="46"/>`;});$('#stops').innerHTML=h;})();
+function setDial(i,drivePhone){const s=STOPS[i];$('#needle').style.transform=`rotate(${s.a}deg)`;$('#dialT').textContent=s.t;$('#dialS').textContent=s.s;
+  $$('#stops [data-i]').forEach(e=>e.classList.toggle('on',+e.dataset.i===i));$$('button[data-dial]').forEach(b=>b.classList.toggle('on',+b.dataset.dial===i));
+  if(drivePhone) phone.dataset.screen=s.scr;}
+
+/* story */
+const STORY=[
+ {k:'Scan',t:'Scan once.',p:'Mika steps into the store scanner in her own clothes. One second. A minute later her profile is on her phone and she chooses which brands may use it.',scr:'scan'},
+ {k:'Ask',t:'Ask in her words.',p:'She says what she wants and sets one rule: do not restyle me.',scr:'ask',bu:1},
+ {k:'Answer',t:'An honest answer.',p:'Her size in each brand, what is in stock on this floor, and one piece to skip. An agent that says no is one she will trust.',scr:'skip',bm:1},
+ {k:'Try',t:'Try two, not six.',p:'With her consent the staff see the shortlist and have the sizes waiting.',scr:'find'},
+ {k:'Buy',t:'Buy across channels.',p:'One pair fits. The second colour is out of stock here, so she orders it in the same thread, hemmed to length.',scr:'held'},
+ {k:'Quiet',t:'Then stay quiet.',p:'Nothing for three weeks. Then one message: the jacket that goes with them is back in your size.',scr:'style'}];
+$('#steps').innerHTML=STORY.map((s,i)=>`<button class="pill" data-step="${i}">${s.k}</button>`).join('');
+let timers=[];const clearT=()=>{timers.forEach(clearTimeout);timers=[];};
+function swap(el,txt){el.classList.add('swap');setTimeout(()=>{el.textContent=txt;el.classList.remove('swap');},260);}
+function setStep(i){const s=STORY[i];swap($('#storyT'),s.t);swap($('#storyP'),s.p);phone.dataset.screen=s.scr;
+  $$('#steps button').forEach((b,j)=>b.classList.toggle('on',j===i));$('#bu').classList.toggle('on',!!s.bu);$('#bm').classList.toggle('on',!!s.bm);}
+function runStory(){setStep(0);STORY.forEach((s,i)=>{if(i) timers.push(setTimeout(()=>setStep(i),i*5200));});}
+function runThesis(){const set=k=>$$('.tl').forEach((e,j)=>e.classList.toggle('on',k===3||j===k));set(-1);[0,1,2,3].forEach(k=>timers.push(setTimeout(()=>set(k),900+k*1300)));}
+function runDial(){[1,0,2,1].forEach((k,j)=>timers.push(setTimeout(()=>setDial(k,true),700+j*2200)));}
+
+/* beats. a = actor poses {x,y,s,r} at stage coordinates */
+const BEATS=[
+ {id:'title',t:'One body. Three intentions.',a:{phone:{x:1640,y:600,s:.86,r:6}},scr:'style',notes:['Thank you for the brief. I enjoyed it, so I built my answer instead of only describing it.','Three parts: my point of view, a short film, and a working prototype.']},
+ {id:'question',t:'The real question',notes:['This small line is the heart of the brief. You are asking where your core asset changes a decision.','I will answer it plainly, including where the scan adds less.']},
+ {id:'thesis',t:'Fit, style, discovery',run:runThesis,notes:['Fit is the way in: start with Help me find it.','Style is what keeps people coming back.','Discovery is the signature, the part people will remember.']},
+ {id:'dial',t:'One dial',a:{dial:{x:1150,y:520,s:.8},phone:{x:1640,y:540,s:.86,r:3}},run:runDial,notes:['The three intentions are three levels of agent initiative.','Hints, executes, leads. The shopper sets it. Click a stop to show each mode.']},
+ {id:'decides',t:'Where the scan decides',notes:['Decisive for structured, low stretch garments, for translating size between brands, and for gifts.','Lighter for oversized cuts and knits. Being honest about that focuses the pilot.','Body data becomes a decision when it meets good garment data.']},
+ {id:'start',t:'A · Start in Japan',a:{phone:{x:1450,y:540,s:.98,r:-3}},scr:'find',notes:['Segment: working women in their thirties and forties in Tokyo, multi-brand floors plus online.','Need: I know what I want, tell me which one fits and where.','Categories where a centimetre shows.']},
+ {id:'story',t:'B · One shopper',a:{phone:{x:1540,y:540,s:1,r:0}},run:runStory,notes:['Walk the six moments. Slow down on the skip: the agent says no.','Click any step to hold on it.']},
+ {id:'channels',t:'Store and online',notes:['In store the agent shrinks the pile and prepares the staff.','Online it has to replace the fitting room.','The numbers here are illustrative.']},
+ {id:'test',t:'C · Validate first',notes:['First test: does a scan produce a better first size than a typed form? Category by category.','Then demand, run by hand with a stylist over chat before building.','Then the one partner number agreed before the pilot starts.']},
+ {id:'pilot',t:'D · The pilot',notes:['One retailer, three categories, ten weeks, one number.','Everything on the right waits until the numbers hold.']},
+ {id:'partner',t:'For partners',dark:true,a:{orbit:{x:1420,y:520,s:1}},notes:['This matches how your platform already treats data.','The retailer keeps the relationship. The body profile travels with the person.','I would like to hear how you see ownership of the shopper.']},
+ {id:'ideas',t:'Beyond the brief',notes:['Three ideas I would test: staff first, existing scan audiences, and gifting.']},
+ {id:'film',t:'Make it real',film:true,chrome:false,dark:true,notes:['Play the film. About 34 seconds.']},
+ {id:'live',t:'The prototype',a:{phone:{x:1380,y:520,s:1.04,r:0}},live:true,notes:['The prototype is live. Type: navy wide trousers. Show the skip card, the dial in Discover, and the body twin.']},
+ {id:'me',t:'Why me',notes:['Three proofs: scale, commercial ownership, and taking a hypothesis to an approved pilot.']},
+ {id:'thanks',t:'Thank you',dark:true,chrome:true,notes:['Close with a question back to Mr. Xie.']}
+];
+const ACT={};$$('[data-actor]').forEach(e=>ACT[e.dataset.actor]=e);
+const last={};
+function pose(n,p){const el=ACT[n];const q=Object.assign({x:960,y:540,s:1,r:0},last[n]||{y:(p.y||540)+60},p);last[n]=q;
+  el.style.transform=`translate(${q.x}px,${q.y}px) translate(-50%,-50%) scale(${q.s}) rotate(${q.r}deg)`;el.style.opacity=p.o==null?1:p.o;}
+function hide(n){const el=ACT[n];el.style.opacity=0;}
+const caps={};$$('.cap').forEach(c=>caps[c.dataset.cap]=c);
+const pad=n=>(n<10?'0':'')+n;let cur=-1;
+function fit(){const s=Math.min(innerWidth/1920,innerHeight/1080);stage.style.transform=`translate(-50%,-50%) scale(${s})`;}
+addEventListener('resize',fit);fit();
+function go(i,instant){i=Math.max(0,Math.min(BEATS.length-1,i));if(i===cur&&!instant)return;const B=BEATS[i];cur=i;clearT();
+  if(instant)stage.classList.add('instant');
+  stage.dataset.beat=B.id;stage.classList.toggle('dark',!!B.dark);stage.classList.toggle('no-chrome',B.chrome===false);
+  Object.keys(ACT).forEach(n=>{if(B.a&&B.a[n])pose(n,B.a[n]);else hide(n);});
+  if(B.scr)phone.dataset.screen=B.scr;
+  $('#bu').classList.remove('on');$('#bm').classList.remove('on');
+  phone.classList.toggle('live',!!B.live);if(B.live&&!live.src)live.src=APP;
+  film.classList.toggle('on',!!B.film);if(B.film){vid.currentTime=0;vid.muted=false;const p=vid.play();if(p)p.then(()=>film.classList.add('playing')).catch(()=>{vid.muted=true;vid.play().then(()=>film.classList.add('playing')).catch(()=>film.classList.remove('playing'));});}else{vid.pause();film.classList.remove('playing');}
+  Object.entries(caps).forEach(([k,c])=>{if(k===B.id){c.classList.remove('out');c.querySelectorAll('.a').forEach((e,j)=>e.style.transitionDelay=(320+j*70)+'ms');void c.offsetWidth;c.classList.add('on');}
+    else if(c.classList.contains('on')){c.classList.remove('on');c.classList.add('out');setTimeout(()=>c.classList.remove('out'),450);}});
+  if(B.run)B.run();
+  $('#sec').textContent=B.t;$('#count').innerHTML='<b>'+pad(i+1)+'</b> / '+pad(BEATS.length);$('#bar').style.width=((i+1)/BEATS.length*100)+'%';
+  $('#notes-body').innerHTML='<ul>'+(B.notes||[]).map(n=>'<li>'+n+'</li>').join('')+'</ul>';$('#notes-n').textContent='Speaker notes · '+pad(i+1)+' / '+pad(BEATS.length)+' · '+B.t;
+  $$('#ovbody button').forEach(b=>b.classList.toggle('cur',+b.dataset.i===i));
+  try{history.replaceState(null,'','#'+(i+1));}catch(e){}
+  if(instant){void stage.offsetWidth;requestAnimationFrame(()=>requestAnimationFrame(()=>stage.classList.remove('instant')));}
+}
+const next=()=>go(cur+1),prev=()=>go(cur-1);
+$('#ovbody').innerHTML=BEATS.map((b,i)=>`<button data-i="${i}"><small>${pad(i+1)}</small><b>${b.t}</b></button>`).join('');
+const ov=$('#overview'),toggleOv=v=>ov.classList.toggle('open',v);
+vid.addEventListener('ended',()=>film.classList.remove('playing'));
+function toggleVid(){if(vid.paused){vid.play();film.classList.add('playing');}else{vid.pause();film.classList.remove('playing');}}
+addEventListener('keydown',e=>{if(e.metaKey||e.ctrlKey||e.altKey)return;const k=e.key;
+  if(k==='o'||k==='O'){e.preventDefault();toggleOv(!ov.classList.contains('open'));return;}
+  if(k==='Escape'){toggleOv(false);return;}
+  if(ov.classList.contains('open'))return;
+  if(['ArrowRight','ArrowDown',' ','PageDown','Enter'].includes(k)){e.preventDefault();next();}
+  else if(['ArrowLeft','ArrowUp','PageUp','Backspace'].includes(k)){e.preventDefault();prev();}
+  else if(k==='Home'){e.preventDefault();go(0);}else if(k==='End'){e.preventDefault();go(BEATS.length-1);}
+  else if(k==='f'||k==='F'){if(!document.fullscreenElement){const r=document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen();if(r&&r.catch)r.catch(()=>{});}else document.exitFullscreen();}
+  else if(k==='n'||k==='N'){$('#notes').classList.toggle('open');}
+  else if((k==='p'||k==='P')&&BEATS[cur].film){toggleVid();}
+  else if((k==='m'||k==='M')&&BEATS[cur].film){vid.muted=!vid.muted;}
+  hideHelp();});
+document.addEventListener('click',e=>{hideHelp();const t=e.target;
+  if(t.closest('#overview')){const b=t.closest('button[data-i]');if(b){toggleOv(false);go(+b.dataset.i);}else if(t===ov)toggleOv(false);return;}
+  if(t.closest('#notes')||t.closest('a'))return;
+  if(t.closest('#sec')){toggleOv(true);return;}
+  const d=t.closest('[data-dial]');if(d){clearT();setDial(+d.dataset.dial,true);return;}
+  const s=t.closest('[data-step]');if(s){clearT();setStep(+s.dataset.step);return;}
+  if(t.closest('#film')){if(e.clientX>innerWidth*.85){next();return;}if(e.clientX<innerWidth*.15){prev();return;}toggleVid();return;}
+  if(t.closest('.phone.live')||t.closest('.idea'))return;
+  if(e.shiftKey||e.clientX<innerWidth*.15)prev();else next();});
+const helpEl=$('#help');let helpT=setTimeout(hideHelp,6000);function hideHelp(){helpEl.classList.add('hide');clearTimeout(helpT);}
+setDial(1,false);
+window.__deck={go,count:BEATS.length,cur:()=>cur};
+const h=parseInt((location.hash||'').slice(1),10);go(isNaN(h)?0:h-1,true);
+})();
+</script>
+</body>
+</html>

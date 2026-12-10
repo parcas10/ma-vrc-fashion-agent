@@ -45,8 +45,6 @@ export default function App() {
   const [showCeoLens, setShowCeoLens] = useState(true);
   const [refBrand, setRefBrand] = useState<'UNIQLO M' | 'ZARA S' | 'AURALEE 1'>('AURALEE 1');
   const [perspective, setPerspective] = useState<'customer' | 'staff'>('customer');
-  const [roiFootfall, setRoiFootfall] = useState(18000);
-  const [roiReturnRate, setRoiReturnRate] = useState(28);
 
   // Voice & Dynamic Island Agent state
   const [listening, setListening] = useState(false);
@@ -61,7 +59,7 @@ export default function App() {
     {
       id: 'm1',
       role: 'ma',
-      text: 'Morning Mika — it drops to 9°C for your Ginza gallery dinner tonight, and your shoulders opened +1.1 cm since your October SCANBE base scan. I quietly recalibrated your structured blazer fit across 12 partner brands.',
+      text: 'Morning Mika. It drops to 9°C for your Ginza gallery dinner tonight, and your December scan puts you between S and M at the shoulder. I quietly recalibrated your structured blazer fit across 12 partner brands.',
     },
   ]);
 
@@ -127,7 +125,7 @@ export default function App() {
       ],
       channel === 'store'
         ? `Held ${activeLook.title} (${activeLook.sizeSummary}) anonymously in Booth 2 under code MA-402.`
-        : `Locked ${activeLook.title} (${activeLook.sizeSummary}) — express Tokyo delivery arrives tomorrow AM.`
+        : `Locked ${activeLook.title} (${activeLook.sizeSummary}). Express Tokyo delivery arrives tomorrow AM.`
     );
   };
 
@@ -143,7 +141,7 @@ export default function App() {
       setLookIdx(1);
       if (!bagIds.includes('aton-coat')) setBagIds((p) => [...p, 'aton-coat']);
       reply =
-        'Done — I switched to the ATON Cashmere-Wool Coat (Size 02) and held the last piece at Ginza Six 3F under code MA-402 until 18:30. Hits 4 cm below the knee cleanly.';
+        'Done. I switched to the ATON Cashmere-Wool Coat (Size 02) and held the last piece at Ginza Six 3F under code MA-402 until 18:30. Hits 4 cm below the knee cleanly.';
       runDynamicAgent(['Checking Ginza Six 3F…', 'Verifying Size 02 drape…', 'Held · Code MA-402'], reply);
     } else if (q.includes('trouser') || q.includes('hem') || q.includes('find') || q.includes('denim')) {
       setMode('find');
@@ -157,16 +155,16 @@ export default function App() {
       setBodyZone('shoulders');
       setBodyTimeline(1);
       reply =
-        'Opened your interactive 3D UAP Body Twin. Drag to rotate or scrub Oct 18 (SCANBE base) → Dec 5 (Aoyama AP-LC) to see the +1.1 cm shoulder opening.';
-      runDynamicAgent(['Loading 3D UAP Twin…', '+1.1cm posture shift loaded'], reply);
+        'Opened your interactive 3D UAP Body Twin. Drag to rotate or scrub Oct 18 (SCANBE base) → Dec 5 (Aoyama AP-LC) to compare the two scans.';
+      runDynamicAgent(['Loading 3D UAP Twin…', 'Posture shift loaded'], reply);
     } else if (q.includes('discover') || q.includes('walk') || q.includes('aoyama')) {
       setMode('discover');
-      reply = 'Switched to Quiet Discovery — 3 Tokyo spots within walking distance, zero spoilers.';
+      reply = 'Switched to Quiet Discovery: 3 Tokyo spots within walking distance, zero spoilers.';
       runDynamicAgent(['Scanning quiet Aoyama cues…', '3 spots ready nearby'], reply);
     } else {
       setMode('style');
       reply =
-        'Checked against your clothed 1s UAP scan — Size M in structured blazers and Size 1 (72 cm inseam) in wide trousers give you the cleanest drape.';
+        'Checked against your clothed 1s UAP scan: Size M in structured blazers and Size 1 (72 cm inseam) in wide trousers give you the cleanest drape.';
       runDynamicAgent(['Checking UAP Fit Passport…', 'Fit verified · 98% match'], reply);
     }
 
@@ -211,6 +209,9 @@ export default function App() {
       g.fabric.toLowerCase().includes(q);
     return catOk && qOk;
   });
+  // Surface the honest "skip" card near the top, where it is seen.
+  const skipIdx = filteredGarments.findIndex((g) => g.skip);
+  if (skipIdx > 2) filteredGarments.splice(2, 0, ...filteredGarments.splice(skipIdx, 1));
 
   const lookHeld = activeLook.pieceIds.every((id) => bagIds.includes(id));
   const physicsOpacity = Math.max(0, (physicsVal - 15) / 85);
@@ -219,12 +220,12 @@ export default function App() {
     style: {
       title: 'Full-Bleed Editorial + Diegetic Fit Physics',
       stack: 'Zara/SSENSE gesture-swipe canvas + Leica Look↔Fit Physics scrubber + VRC Dec ’25 2D GenAI VTO.',
-      edge: 'Google AI Mode Try-On commoditized selfie pixels — VRC anchors try-on to millimeter Ground Truth so drape never lies.',
+      edge: 'A try-on image built on a measured body, so the size advice and the picture agree.',
     },
     find: {
       title: 'Precision Find (Zero Restyling)',
       stack: 'Live search/filter + UAP Cross-Brand Size Translation (Auralee 1 → Studio Nicholson 0).',
-      edge: 'Directly upgrades brands paying for Makip unisize or Virtusize by replacing height/weight guesses with clothed 1s 3D precision.',
+      edge: 'Replaces typed-in height and weight with a one-second clothed scan, and tells the shopper which pieces to skip.',
     },
     discover: {
       title: 'Quiet Tokyo Discovery (OMO Foot Traffic)',
@@ -305,6 +306,9 @@ export default function App() {
             </button>
           </div>
 
+          <p className="text-[10px] leading-relaxed text-white/40 px-1">
+            Concept prototype. Brands, prices, stock and measurements are illustrative.
+          </p>
           <div className="pt-1 space-y-1.5">
             <button
               onClick={() => setPerspective((p) => (p === 'customer' ? 'staff' : 'customer'))}
@@ -315,7 +319,7 @@ export default function App() {
               {perspective === 'staff' ? '← Back to Customer App' : 'View Ten’in (Staff) Tablet'}
             </button>
             <button onClick={() => setShowCeoLens((s) => !s)} className="w-full py-2.5 rounded-xl btn-glass text-xs font-medium">
-              {showCeoLens ? 'Hide VRC CEO Lens' : 'Show VRC CEO Lens'}
+              {showCeoLens ? 'Hide strategy lens' : 'Show strategy lens'}
             </button>
           </div>
         </div>
@@ -748,6 +752,31 @@ export default function App() {
                   <div className="space-y-2.5 overflow-y-auto no-scrollbar max-h-[315px] pr-0.5">
                     {filteredGarments.map((item) => {
                       const held = bagIds.includes(item.id);
+                      if (item.skip) {
+                        return (
+                          <div
+                            key={item.id}
+                            data-skip-card
+                            className="rounded-[24px] p-3.5 space-y-1.5 border border-dashed border-[#FF8A6E]/45 bg-[#E85D3F]/[0.08]"
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div>
+                                <div className="text-[10px] uppercase tracking-[0.15em] text-white/55 font-semibold">
+                                  {item.brand}
+                                </div>
+                                <div className="font-couture text-[17px] text-white/70 leading-snug line-through decoration-[#FF8A6E]/70">
+                                  {item.name}
+                                </div>
+                              </div>
+                              <span className="px-2.5 py-0.5 rounded-full bg-[#E85D3F]/20 border border-[#FF8A6E]/45 text-[#FFB5A4] text-[11px] font-semibold shrink-0">
+                                Skip
+                              </span>
+                            </div>
+                            <div className="text-xs text-white/85">{item.translatedFrom}</div>
+                            <div className="pt-2 border-t border-white/12 text-[11px] text-[#FFB5A4]">{item.skip}</div>
+                          </div>
+                        );
+                      }
                       return (
                         <div key={item.id} className="liquid-glass rounded-[24px] p-3.5 space-y-1.5">
                           <div className="flex items-start justify-between gap-2">
@@ -1093,7 +1122,7 @@ export default function App() {
               <div className="flex items-center justify-between border-b border-white/10 pb-3">
                 <div>
                   <p className="text-[10px] uppercase tracking-[0.18em] text-[#FF8A6E] font-semibold">
-                    VRC CEO Strategy Lens
+                    Strategy lens
                   </p>
                   <h2 className="font-couture text-lg text-[#FAF7F2]">Real 3D Stack × Business Moat</h2>
                 </div>
@@ -1108,64 +1137,26 @@ export default function App() {
                 </div>
                 <p className="text-white/85 leading-relaxed">{ceoLensCopy[mode].stack}</p>
                 <div className="p-3 rounded-xl bg-[#E85D3F]/15 border border-[#E85D3F]/30 text-white/95 leading-relaxed">
-                  <strong className="text-[#FF8A6E]">Competitive Edge:</strong> {ceoLensCopy[mode].edge}
+                  <strong className="text-[#FF8A6E]">Why it matters:</strong> {ceoLensCopy[mode].edge}
                 </div>
               </div>
 
-              {/* Interactive Partner Pilot ROI Calculator */}
-              <div className="pt-3 border-t border-white/10 space-y-2.5">
-                <div className="flex items-center justify-between text-[10px] uppercase tracking-[0.14em]">
-                  <span className="text-[#F3D9B1] font-semibold">Live Partner Pilot ROI</span>
-                  <span className="text-[#38D39F] font-semibold">Japan / EU Model</span>
+              <div className="pt-3 border-t border-white/10 grid grid-cols-2 gap-2 text-[11px]">
+                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+                  <div className="text-[#F3D9B1] font-medium">AP-LC + Clothed</div>
+                  <div className="text-white/60">1s scan · Jan ’26</div>
                 </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] tabular">
-                    <span className="text-white/65">Monthly Store Footfall</span>
-                    <span className="text-white font-semibold">{roiFootfall.toLocaleString()}</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={5000}
-                    max={50000}
-                    step={1000}
-                    value={roiFootfall}
-                    onChange={(e) => setRoiFootfall(Number(e.target.value))}
-                    className="machined-range"
-                    aria-label="Monthly Store Footfall"
-                  />
+                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+                  <div className="text-[#F3D9B1] font-medium">UAP Passport</div>
+                  <div className="text-white/60">SCANBE × Apparel</div>
                 </div>
-
-                <div className="space-y-1">
-                  <div className="flex justify-between text-[11px] tabular">
-                    <span className="text-white/65">Baseline EC Return Rate</span>
-                    <span className="text-[#FF8A6E] font-semibold">{roiReturnRate}%</span>
-                  </div>
-                  <input
-                    type="range"
-                    min={15}
-                    max={40}
-                    step={1}
-                    value={roiReturnRate}
-                    onChange={(e) => setRoiReturnRate(Number(e.target.value))}
-                    className="machined-range"
-                    aria-label="Baseline EC Return Rate"
-                  />
+                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+                  <div className="text-[#F3D9B1] font-medium">Dec ’25 2D VTO</div>
+                  <div className="text-white/60">Zero 3D CAD wait</div>
                 </div>
-
-                <div className="grid grid-cols-2 gap-2 pt-1 text-[11px] tabular">
-                  <div className="p-2.5 rounded-xl bg-white/[0.06] border border-white/10">
-                    <div className="text-white/55">UAP Scans / Mo</div>
-                    <div className="font-couture text-lg text-[#F3D9B1]">
-                      {Math.round(roiFootfall * 0.14).toLocaleString()}
-                    </div>
-                  </div>
-                  <div className="p-2.5 rounded-xl bg-[#38D39F]/12 border border-[#38D39F]/30">
-                    <div className="text-[#66E5B9]">Annual Return Saved</div>
-                    <div className="font-couture text-lg text-white">
-                      ¥{(((roiFootfall * 0.14 * 12 * 1.4) * (roiReturnRate / 100) * 0.22 * 4500) / 1_000_000).toFixed(1)}M
-                    </div>
-                  </div>
+                <div className="p-2.5 rounded-xl bg-white/[0.05] border border-white/10">
+                  <div className="text-[#F3D9B1] font-medium">Pilot measures</div>
+                  <div className="text-white/60 tabular">First-size fit · CVR</div>
                 </div>
               </div>
             </div>
